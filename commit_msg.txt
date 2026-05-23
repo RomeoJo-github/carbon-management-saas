@@ -1,7 +1,0 @@
-feat: SQLite에서 PostgreSQL로 데이터베이스 전환
-
-- datasource provider sqlite → postgresql 변경
-- Postgres 마이그레이션 재생성 (init_postgres)
-- prisma.config.ts 제거 (Prisma 7 전용 파일, Prisma 5와 충돌)
-- DATABASE_URL: postgresql://postgres@localhost:5432/carbon_dashboard
-- PostgreSQL 17.10 로컬 설치 및 carbon_dashboard DB 생성
