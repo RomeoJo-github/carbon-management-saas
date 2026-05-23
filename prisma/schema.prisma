@@ -1,0 +1,46 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// 활동 데이터 - 실제 에너지/원료/운송 사용량 기록
+model ActivityData {
+  id           Int      @id @default(autoincrement())
+  date         DateTime
+  activityType String   // 전기 | 원소재 | 운송
+  description  String   // 예: 한국전력, 플라스틱 1, 트럭
+  quantity     Float
+  unit         String   // kWh | kg | ton-km
+  ghgScope     String   // Scope2 | Scope3_upstream | Scope3_downstream
+  productId    String   @default("CT-045") // 제품 식별자
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([date])
+  @@index([activityType])
+  @@index([productId])
+}
+
+// 배출계수 - 버전 이력 관리 포함
+model EmissionFactor {
+  id            Int       @id @default(autoincrement())
+  item          String    // 배출계수 항목명 (예: 전기_한국전력기본값)
+  activityType  String    // 전기 | 원소재 | 운송
+  description   String    // 표시명 (예: 전기 (한국전력 기본값))
+  factor        Float     // kgCO2e 계수 값
+  unit          String    // kgCO₂e / kWh 등
+  version       Int       @default(1)
+  source        String    @default("") // 출처 (예: IPCC 2021, KEITI)
+  isActive      Boolean   @default(true)
+  effectiveFrom DateTime  @default(now())
+  effectiveTo   DateTime?
+  createdAt     DateTime  @default(now())
+
+  @@unique([item, version])
+  @@index([item, isActive])
+  @@index([activityType])
+}
