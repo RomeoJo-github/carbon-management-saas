@@ -1,31 +1,35 @@
 -- CreateTable
 CREATE TABLE "ActivityData" (
-    "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
-    "date" DATETIME NOT NULL,
+    "id" SERIAL NOT NULL,
+    "date" TIMESTAMP(3) NOT NULL,
     "activityType" TEXT NOT NULL,
     "description" TEXT NOT NULL,
-    "quantity" REAL NOT NULL,
+    "quantity" DOUBLE PRECISION NOT NULL,
     "unit" TEXT NOT NULL,
     "ghgScope" TEXT NOT NULL,
     "productId" TEXT NOT NULL DEFAULT 'CT-045',
-    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" DATETIME NOT NULL
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "ActivityData_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
 CREATE TABLE "EmissionFactor" (
-    "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    "id" SERIAL NOT NULL,
     "item" TEXT NOT NULL,
     "activityType" TEXT NOT NULL,
     "description" TEXT NOT NULL,
-    "factor" REAL NOT NULL,
+    "factor" DOUBLE PRECISION NOT NULL,
     "unit" TEXT NOT NULL,
     "version" INTEGER NOT NULL DEFAULT 1,
     "source" TEXT NOT NULL DEFAULT '',
     "isActive" BOOLEAN NOT NULL DEFAULT true,
-    "effectiveFrom" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "effectiveTo" DATETIME,
-    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    "effectiveFrom" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "effectiveTo" TIMESTAMP(3),
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "EmissionFactor_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateIndex
