@@ -1,17 +1,21 @@
 # 탄소 관리 플랫폼 — CT-045 PCF 대시보드
 
-**제품:** CT-045 컴퓨터 화면 · **기술 스택:** Next.js 16 (App Router) + TypeScript + Prisma 5 + SQLite + Recharts + Tailwind CSS
+**제품:** CT-045 컴퓨터 화면 · **기술 스택:** Next.js 16 (App Router) + TypeScript + Prisma 5 + **PostgreSQL** + Recharts + Tailwind CSS
 
 ---
 
 ## 로컬 실행 방법 (5단계)
 
+> **사전 요구사항:** PostgreSQL 서버가 실행 중이어야 합니다.  
+> 설치: `winget install -e --id PostgreSQL.PostgreSQL.17`
+
 ```bash
 # 1. 저장소 클론 후 의존성 설치
 npm install
 
-# 2. 환경변수 파일 확인 (.env가 없으면 생성)
-# DATABASE_URL="file:./prisma/dev.db" 이미 설정되어 있음
+# 2. .env 파일 생성 (PostgreSQL 접속 정보 설정)
+# DATABASE_URL="postgresql://postgres:postgres@localhost:5432/carbon_dashboard"
+# psql로 DB 생성: CREATE DATABASE carbon_dashboard;
 
 # 3. DB 마이그레이션 실행
 npx prisma migrate dev
@@ -54,7 +58,7 @@ npm run dev
          │
          ▼
 ┌─────────────────────────────────────────────────────────┐
-│              Prisma ORM + SQLite (dev.db)                │
+│         Prisma ORM + PostgreSQL (carbon_dashboard)       │
 │  ├── ActivityData    (활동 데이터)                       │
 │  └── EmissionFactor  (배출계수, 버전 이력)               │
 └─────────────────────────────────────────────────────────┘
@@ -125,10 +129,10 @@ EmissionFactor
 
 ## 설계 결정 이유 및 Trade-off
 
-### 1. SQLite vs PostgreSQL
-**결정:** SQLite 기본 (로컬 개발), Prisma를 통해 Postgres로 전환 용이하게 설계  
-**이유:** 로컬 환경에서 별도 DB 서버 설치 없이 `npm run dev`만으로 즉시 실행 가능  
-**Trade-off:** SQLite는 동시 쓰기가 제한적 → 프로덕션에서는 Postgres로 `DATABASE_URL`만 교체하면 됨
+### 1. PostgreSQL 채택
+**결정:** PostgreSQL 사용 (과제 스펙 Optional 항목 구현)  
+**이유:** 실제 SaaS 환경을 고려한 프로덕션 수준 DB 선택. 동시 쓰기, 트랜잭션, 인덱스 성능 모두 SQLite 대비 우수  
+**Trade-off:** 로컬 실행 시 PostgreSQL 서버 사전 설치 필요 → `winget install PostgreSQL` 한 줄로 해결 가능. Prisma 덕분에 SQLite로 전환도 `DATABASE_URL` 한 줄 변경으로 가능
 
 ### 2. Server Components + Route Handlers 구조
 **결정:** 데이터 읽기는 Server Components에서 직접 DB 접근, 수정/삭제는 API Routes 사용  
@@ -152,7 +156,7 @@ EmissionFactor
 | 단계 | 사용 도구 | Prompt 요약 | 결정 |
 |---|---|---|---|
 | 과제 분석 | Cursor Agent | Excel 파일 파싱 및 과제 요구사항 추출 | - |
-| 아키텍처 설계 | Cursor Agent | "Next.js App Router + Prisma + SQLite로 PCF 대시보드 기획" | Server Components 구조, Prisma 모델 설계 결정 |
+| 아키텍처 설계 | Cursor Agent | "Next.js App Router + Prisma + PostgreSQL로 PCF 대시보드 기획" | Server Components 구조, Prisma 모델 설계 결정 |
 | Prisma 7 이슈 | Cursor Agent | Prisma 7 driver adapter 에러 해결 | Prisma 5로 다운그레이드 (안정성 우선) |
 | 컴포넌트 구현 | Cursor Agent | "Recharts 파이차트, 누적 막대그래프 구현" | `ScopePieChart`, `ActivityStackedBar` 컴포넌트 분리 |
 | PCF 계산 로직 | Cursor Agent | "GHG Protocol 기반 배출량 계산 함수 작성" | `calculatePCF` 순수 함수로 분리 (테스트 용이) |
@@ -163,7 +167,7 @@ EmissionFactor
 - Prisma 7의 breaking change를 확인하고 v5 다운그레이드 결정
 - GHG Scope 2/3 분류 기준 (GHG Protocol Corporate Standard 참고)
 - 배출계수 버전 이력 관리 방식 (`isActive + effectiveTo` 패턴)
-- SQLite vs Postgres 선택 (로컬 개발 편의성 우선)
+- PostgreSQL 선택 (과제 Optional 스펙 구현, 프로덕션 수준 DB)
 
 ---
 
